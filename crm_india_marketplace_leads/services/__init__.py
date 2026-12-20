@@ -1,0 +1,8 @@
+# -*- coding: utf-8 -*-
+from .base import MarketplaceError, AuthError, RateLimitError, phone_key  # noqa: F401
+from . import indiamart, tradeindia  # noqa: F401
+
+CLIENTS = {
+    "indiamart": indiamart.IndiaMartClient,
+    "tradeindia": tradeindia.TradeIndiaClient,
+}

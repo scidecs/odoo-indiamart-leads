@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_marketplace" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.crm.marketplace</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="India Marketplace Leads" name="crm_india_marketplace_leads">
+                    <setting string="IndiaMART &amp; TradeIndia" id="crm_marketplace_accounts"
+                             help="Pull buyer enquiries into CRM as leads, with dedupe and assignment rules.">
+                        <div class="mt8">
+                            <button name="%(action_crm_marketplace_account)d" type="action" string="Marketplace Accounts"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                        <div class="mt8">
+                            <button name="%(action_crm_marketplace_rule)d" type="action" string="Assignment Rules"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </setting>
+                    <setting string="Need help? Free consultation" id="crm_marketplace_help"
+                             help="Set-up, history import, assignment rules or a CRM roll-out, by Scidecs, the team that builds this app.">
+                        <div class="mt8">
+                            <a href="https://www.scidecs.com/contact?source=odoo-app-indiamart" target="_blank"
+                               rel="noopener">Book a free consultation</a>
+                            <span class="mx-2">&#8226;</span>
+                            <a href="https://wa.me/918095195951?text=Hi%20Scidecs%2C%20I%20am%20using%20India%20Marketplace%20Leads%20for%20Odoo%20and%20need%20help%20with%20"
+                               target="_blank" rel="noopener">WhatsApp +91 80951 95951</a>
+                            <span class="mx-2">&#8226;</span>
+                            <a href="mailto:hello@scidecs.com?subject=India%20Marketplace%20Leads%20-%20free%20consultation">hello@scidecs.com</a>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
