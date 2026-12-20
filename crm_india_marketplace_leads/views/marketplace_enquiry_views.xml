@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_marketplace_enquiry_list" model="ir.ui.view">
+        <field name="name">crm.marketplace.enquiry.list</field>
+        <field name="model">crm.marketplace.enquiry</field>
+        <field name="arch" type="xml">
+            <list string="Marketplace Enquiries" create="false" edit="false"
+                  decoration-danger="state == 'failed'">
+                <field name="enquiry_time"/>
+                <field name="marketplace"/>
+                <field name="enquiry_id"/>
+                <field name="enquiry_type" optional="show"/>
+                <field name="buyer_name"/>
+                <field name="buyer_phone" optional="show"/>
+                <field name="product"/>
+                <field name="quantity" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'created'"
+                       decoration-info="state == 'merged'" decoration-danger="state == 'failed'"/>
+                <field name="lead_id"/>
+                <field name="account_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_marketplace_enquiry_form" model="ir.ui.view">
+        <field name="name">crm.marketplace.enquiry.form</field>
+        <field name="model">crm.marketplace.enquiry</field>
+        <field name="arch" type="xml">
+            <form string="Marketplace Enquiry" create="false" edit="false">
+                <header>
+                    <button name="action_retry" type="object" string="Retry" class="btn-primary"
+                            invisible="state != 'failed'" groups="sales_team.group_sale_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="marketplace"/>
+                            <field name="account_id"/>
+                            <field name="enquiry_id"/>
+                            <field name="enquiry_type"/>
+                            <field name="enquiry_time"/>
+                            <field name="lead_id"/>
+                        </group>
+                        <group>
+                            <field name="buyer_name"/>
+                            <field name="buyer_phone"/>
+                            <field name="product"/>
+                            <field name="quantity"/>
+                            <field name="log_id"/>
+                        </group>
+                    </group>
+                    <field name="error" invisible="not error"/>
+                    <field name="payload" groups="base.group_no_one"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_crm_marketplace_enquiry_search" model="ir.ui.view">
+        <field name="name">crm.marketplace.enquiry.search</field>
+        <field name="model">crm.marketplace.enquiry</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="enquiry_id"/>
+                <field name="buyer_name"/>
+                <field name="buyer_phone"/>
+                <field name="product"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="merged" string="Added to Existing Lead" domain="[('state', '=', 'merged')]"/>
+                <group>
+                    <filter name="group_marketplace" string="Marketplace" context="{'group_by': 'marketplace'}"/>
+                    <filter name="group_state" string="Result" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_crm_marketplace_enquiry" model="ir.actions.act_window">
+        <field name="name">Marketplace Enquiries</field>
+        <field name="res_model">crm.marketplace.enquiry</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_crm_marketplace_enquiry_retry" model="ir.actions.server">
+        <field name="name">Retry failed enquiries</field>
+        <field name="model_id" ref="model_crm_marketplace_enquiry"/>
+        <field name="binding_model_id" ref="model_crm_marketplace_enquiry"/>
+        <field name="state">code</field>
+        <field name="code">records.action_retry()</field>
+    </record>
+</odoo>

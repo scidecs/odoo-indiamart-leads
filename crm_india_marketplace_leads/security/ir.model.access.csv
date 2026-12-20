@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crm_marketplace_account_manager,crm.marketplace.account manager,model_crm_marketplace_account,sales_team.group_sale_manager,1,1,1,1
+access_crm_marketplace_account_user,crm.marketplace.account user,model_crm_marketplace_account,sales_team.group_sale_salesman,1,0,0,0
+access_crm_marketplace_rule_manager,crm.marketplace.rule manager,model_crm_marketplace_rule,sales_team.group_sale_manager,1,1,1,1
+access_crm_marketplace_rule_user,crm.marketplace.rule user,model_crm_marketplace_rule,sales_team.group_sale_salesman,1,0,0,0
+access_crm_marketplace_enquiry_manager,crm.marketplace.enquiry manager,model_crm_marketplace_enquiry,sales_team.group_sale_manager,1,1,1,1
+access_crm_marketplace_enquiry_user,crm.marketplace.enquiry user,model_crm_marketplace_enquiry,sales_team.group_sale_salesman,1,0,0,0
+access_crm_marketplace_sync_log_manager,crm.marketplace.sync.log manager,model_crm_marketplace_sync_log,sales_team.group_sale_manager,1,1,1,1
+access_crm_marketplace_sync_log_user,crm.marketplace.sync.log user,model_crm_marketplace_sync_log,sales_team.group_sale_salesman,1,0,0,0

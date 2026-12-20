@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_marketplace_rule_list" model="ir.ui.view">
+        <field name="name">crm.marketplace.rule.list</field>
+        <field name="model">crm.marketplace.rule</field>
+        <field name="arch" type="xml">
+            <list string="Assignment Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="marketplace"/>
+                <field name="product_keywords" optional="show"/>
+                <field name="states" optional="show"/>
+                <field name="cities" optional="show"/>
+                <field name="user_ids" widget="many2many_avatar_user"/>
+                <field name="team_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_marketplace_rule_form" model="ir.ui.view">
+        <field name="name">crm.marketplace.rule.form</field>
+        <field name="model">crm.marketplace.rule</field>
+        <field name="arch" type="xml">
+            <form string="Assignment Rule">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Pipes in Maharashtra"/></h1>
+                    </div>
+                    <group>
+                        <group string="When the enquiry matches">
+                            <field name="marketplace" placeholder="Any marketplace"/>
+                            <field name="account_ids" widget="many2many_tags" placeholder="Any account"/>
+                            <field name="product_keywords" placeholder="pipe, valve, fitting"/>
+                            <field name="states" placeholder="Maharashtra, Gujarat"/>
+                            <field name="cities" placeholder="Pune, Mumbai"/>
+                        </group>
+                        <group string="Assign to">
+                            <field name="user_ids" widget="many2many_avatar_user"/>
+                            <field name="team_id"/>
+                            <field name="last_user_id"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">Rules are checked from the top of the list; the first rule that matches
+                        assigns the lead. Empty conditions match everything. With several salespeople, leads go to each
+                        in turn. When no rule matches, the account's default salesperson and team are used.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_marketplace_rule" model="ir.actions.act_window">
+        <field name="name">Marketplace Assignment Rules</field>
+        <field name="res_model">crm.marketplace.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Route marketplace leads to the right salesperson</p>
+            <p>Match on marketplace, product keywords, state or city, and share leads among salespeople in turn.</p>
+        </field>
+    </record>
+</odoo>

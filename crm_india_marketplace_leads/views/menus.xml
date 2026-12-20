@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_crm_marketplace_root" name="India Marketplaces"
+              parent="crm.crm_menu_config" sequence="40" groups="sales_team.group_sale_manager"/>
+    <menuitem id="menu_crm_marketplace_account" name="Marketplace Accounts"
+              parent="menu_crm_marketplace_root" action="action_crm_marketplace_account" sequence="10"/>
+    <menuitem id="menu_crm_marketplace_rule" name="Assignment Rules"
+              parent="menu_crm_marketplace_root" action="action_crm_marketplace_rule" sequence="20"/>
+    <menuitem id="menu_crm_marketplace_enquiry" name="Enquiries"
+              parent="menu_crm_marketplace_root" action="action_crm_marketplace_enquiry" sequence="30"/>
+    <menuitem id="menu_crm_marketplace_sync_log" name="Sync Logs"
+              parent="menu_crm_marketplace_root" action="action_crm_marketplace_sync_log" sequence="40"/>
+</odoo>
