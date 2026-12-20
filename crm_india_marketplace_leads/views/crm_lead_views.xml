@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_marketplace" model="ir.ui.view">
+        <field name="name">crm.lead.form.marketplace</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="marketplace" string="Marketplace" invisible="not marketplace">
+                    <group>
+                        <group>
+                            <field name="marketplace" readonly="1"/>
+                            <field name="marketplace_account_id" readonly="1"/>
+                            <field name="marketplace_enquiry_id" readonly="1"/>
+                            <field name="marketplace_enquiry_type" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="marketplace_product"/>
+                            <field name="marketplace_quantity"/>
+                        </group>
+                    </group>
+                    <field name="marketplace_enquiry_ids" readonly="1">
+                        <list>
+                            <field name="enquiry_time"/>
+                            <field name="enquiry_id"/>
+                            <field name="enquiry_type"/>
+                            <field name="product"/>
+                            <field name="quantity"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_list_marketplace" model="ir.ui.view">
+        <field name="name">crm.lead.list.marketplace</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="marketplace" optional="show"/>
+                <field name="marketplace_product" optional="hide"/>
+                <field name="marketplace_quantity" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_case_leads_filter_marketplace" model="ir.ui.view">
+        <field name="name">crm.lead.search.lead.marketplace</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="marketplace_enquiry_id"/>
+                <field name="marketplace_product"/>
+                <filter name="from_marketplace" string="From IndiaMART / TradeIndia"
+                        domain="[('marketplace', '!=', False)]"/>
+                <filter name="group_marketplace" string="Marketplace" context="{'group_by': 'marketplace'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_case_opportunities_filter_marketplace" model="ir.ui.view">
+        <field name="name">crm.lead.search.opportunity.marketplace</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="marketplace_enquiry_id"/>
+                <field name="marketplace_product"/>
+                <filter name="from_marketplace" string="From IndiaMART / TradeIndia"
+                        domain="[('marketplace', '!=', False)]"/>
+                <filter name="group_marketplace" string="Marketplace" context="{'group_by': 'marketplace'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

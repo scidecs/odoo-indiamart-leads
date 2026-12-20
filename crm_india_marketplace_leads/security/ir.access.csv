@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_crm_marketplace_account_manager,crm.marketplace.account manager,crm.marketplace.account,sales_team.group_sale_manager,crud,
+access_crm_marketplace_account_user,crm.marketplace.account user,crm.marketplace.account,sales_team.group_sale_salesman,r,
+crm_marketplace_account_company_rule,Marketplace account: multi-company,crm.marketplace.account,,crud,"[('company_id', 'in', company_ids)]"
+access_crm_marketplace_rule_manager,crm.marketplace.rule manager,crm.marketplace.rule,sales_team.group_sale_manager,crud,
+access_crm_marketplace_rule_user,crm.marketplace.rule user,crm.marketplace.rule,sales_team.group_sale_salesman,r,
+crm_marketplace_rule_company_rule,Marketplace assignment rule: multi-company,crm.marketplace.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_crm_marketplace_enquiry_manager,crm.marketplace.enquiry manager,crm.marketplace.enquiry,sales_team.group_sale_manager,crud,
+access_crm_marketplace_enquiry_user,crm.marketplace.enquiry user,crm.marketplace.enquiry,sales_team.group_sale_salesman,r,
+crm_marketplace_enquiry_company_rule,Marketplace enquiry: multi-company,crm.marketplace.enquiry,,crud,"[('company_id', 'in', company_ids)]"
+access_crm_marketplace_sync_log_manager,crm.marketplace.sync.log manager,crm.marketplace.sync.log,sales_team.group_sale_manager,crud,
+access_crm_marketplace_sync_log_user,crm.marketplace.sync.log user,crm.marketplace.sync.log,sales_team.group_sale_salesman,r,
+crm_marketplace_sync_log_company_rule,Marketplace sync log: multi-company,crm.marketplace.sync.log,,crud,"[('company_id', 'in', company_ids)]"

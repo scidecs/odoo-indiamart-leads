@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_marketplace_account_list" model="ir.ui.view">
+        <field name="name">crm.marketplace.account.list</field>
+        <field name="model">crm.marketplace.account</field>
+        <field name="arch" type="xml">
+            <list string="Marketplace Accounts">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="marketplace"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="user_id" optional="show"/>
+                <field name="team_id" optional="show"/>
+                <field name="sync_from" optional="show"/>
+                <field name="last_call_at" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'ok'"
+                       decoration-danger="state == 'error'" decoration-muted="state == 'new'"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_marketplace_account_form" model="ir.ui.view">
+        <field name="name">crm.marketplace.account.form</field>
+        <field name="model">crm.marketplace.account</field>
+        <field name="arch" type="xml">
+            <form string="Marketplace Account">
+                <header>
+                    <button name="action_pull_now" type="object" string="Pull Now" class="btn-primary"
+                            invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leads" type="object" class="oe_stat_button" icon="fa-star">
+                            <field name="lead_count" widget="statinfo" string="Leads"/>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="Sync Logs"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. IndiaMART – main login"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="last_error" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group string="Connection">
+                            <field name="marketplace" widget="radio" options="{'horizontal': true}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="api_key" password="True"
+                                   string="CRM (Pull API) Key" invisible="marketplace != 'indiamart'"/>
+                            <field name="tradeindia_user_id" invisible="marketplace != 'tradeindia'"/>
+                            <field name="tradeindia_profile_id" invisible="marketplace != 'tradeindia'"/>
+                            <field name="api_key" password="True" string="TradeIndia Key"
+                                   invisible="marketplace != 'tradeindia'"/>
+                            <field name="api_url" placeholder="Standard address"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Schedule">
+                            <field name="interval_minutes"/>
+                            <field name="sync_from"/>
+                            <field name="last_call_at"/>
+                        </group>
+                        <group string="New Leads">
+                            <field name="user_id"/>
+                            <field name="team_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="phone_dedupe_days"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="marketplace != 'indiamart'">
+                        <p>IndiaMART: you need a paid seller account. In Lead Manager open the menu, choose
+                            Import/Export Leads, then Pull API, and generate the key. IndiaMART allows one call every
+                            5 minutes and up to 7 days per call. A key unused for 7 days expires, and generating a new
+                            key replaces the old one.</p>
+                    </div>
+                    <div class="text-muted" invisible="marketplace != 'tradeindia'">
+                        <p>TradeIndia: in your seller account open My Profile, then Inquiries &amp; Contacts, then
+                            My Inquiry API. Copy the User ID, Profile ID and Key, and the API link if it differs from
+                            the standard one. TradeIndia support is in beta: check the first pull against your
+                            TradeIndia inbox.</p>
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0" role="note">
+                        <strong>Need help? Free consultation.</strong>
+                        Scidecs, the team that builds this app, can set up keys, rules and history import for you:
+                        <a href="https://www.scidecs.com/contact?source=odoo-app-indiamart" target="_blank" rel="noopener">book a call</a>,
+                        <a href="https://wa.me/918095195951?text=Hi%20Scidecs%2C%20I%20am%20using%20India%20Marketplace%20Leads%20for%20Odoo%20and%20need%20help%20with%20" target="_blank" rel="noopener">WhatsApp +91 80951 95951</a>
+                        or <a href="mailto:hello@scidecs.com?subject=India%20Marketplace%20Leads%20-%20free%20consultation">hello@scidecs.com</a>.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_crm_marketplace_account_search" model="ir.ui.view">
+        <field name="name">crm.marketplace.account.search</field>
+        <field name="model">crm.marketplace.account</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="needs_attention" string="Needs Attention" domain="[('state', '=', 'error')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_marketplace" string="Marketplace" context="{'group_by': 'marketplace'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_crm_marketplace_account" model="ir.actions.act_window">
+        <field name="name">Marketplace Accounts</field>
+        <field name="res_model">crm.marketplace.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect IndiaMART or TradeIndia</p>
+            <p>Add an account with its API key. New buyer enquiries then arrive in CRM as leads every few minutes.</p>
+        </field>
+    </record>
+</odoo>
