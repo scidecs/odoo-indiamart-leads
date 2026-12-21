@@ -11,3 +11,4 @@ crm_marketplace_enquiry_company_rule,Marketplace enquiry: multi-company,crm.mark
 access_crm_marketplace_sync_log_manager,crm.marketplace.sync.log manager,crm.marketplace.sync.log,sales_team.group_sale_manager,crud,
 access_crm_marketplace_sync_log_user,crm.marketplace.sync.log user,crm.marketplace.sync.log,sales_team.group_sale_salesman,r,
 crm_marketplace_sync_log_company_rule,Marketplace sync log: multi-company,crm.marketplace.sync.log,,crud,"[('company_id', 'in', company_ids)]"
+access_crm_marketplace_usage_settings,crm.marketplace.usage.settings,crm.marketplace.usage.settings,base.group_system,crud,
