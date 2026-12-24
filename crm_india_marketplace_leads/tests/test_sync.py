@@ -6,6 +6,8 @@ from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
+from ..services.indiamart import ENDPOINT as INDIAMART_URL
+from ..services.tradeindia import ENDPOINT as TRADEINDIA_URL
 from .common import (INDIAMART_BAD_KEY, INDIAMART_NO_DATA, INDIAMART_TOO_FAST, fake_http, indiamart_ok,
                      indiamart_row, tradeindia_row)
 
@@ -153,6 +155,16 @@ class TestMarketplaceSync(TransactionCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(self.indiamart.state, "retry")
         self.assertEqual(self.env["crm.lead"].search_count([("marketplace_enquiry_id", "=", "TI-778899")]), 1)
+
+    def test_empty_fields_use_the_standard_address(self):
+        self.assertFalse(self.indiamart.api_url or self.tradeindia.api_url)
+        _log, calls = self._pull(self.indiamart, INDIAMART_NO_DATA)
+        self.assertEqual((calls[0]["url"], calls[0]["params"]["glusr_crm_key"]), (INDIAMART_URL, "KEY123"))
+        _log, calls = self._pull(self.tradeindia, [])
+        self.assertEqual((calls[0]["url"], calls[0]["params"]["key"]), (TRADEINDIA_URL, "K1"))
+        keyless = self.Account.create({"name": "No key", "marketplace": "indiamart"})
+        log, calls = self._pull(keyless)
+        self.assertEqual((calls, log.state, keyless.error_reason), ([], "error", "key_missing"))
 
     def test_key_never_reaches_errors_or_logs(self):
         import requests
