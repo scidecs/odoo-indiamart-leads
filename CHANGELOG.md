@@ -8,6 +8,7 @@
   connection errors before this version, generate a new key in Lead Manager.
 - **Pasted links:** the full API link works in the API Key and API Link fields. Before, the key and
   dates were sent twice or the whole link was sent as the key, and the pull failed.
+- **Empty key:** an account without a key now says so; before, the word "False" was sent as the key.
 - **Will retry:** a dropped connection or a marketplace outage no longer shows as "Needs attention"
   at once, only after 4 failures in a row.
 - **Update to-do:** when a newer version is out, each administrator gets one to-do per version with the
