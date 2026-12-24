@@ -151,8 +151,43 @@ class TestMarketplaceSync(TransactionCase):
                 fake_http(requests.ConnectionError("down"), [tradeindia_row()]) as calls:
             self.Account._cron_pull_all()
         self.assertEqual(len(calls), 2)
-        self.assertEqual(self.indiamart.state, "error")
+        self.assertEqual(self.indiamart.state, "retry")
         self.assertEqual(self.env["crm.lead"].search_count([("marketplace_enquiry_id", "=", "TI-778899")]), 1)
+
+    def test_key_never_reaches_errors_or_logs(self):
+        import requests
+        self.indiamart.api_key = "SECRET+KEY/99=="
+        leak = "Max retries exceeded with url: /x?glusr_crm_key=SECRET%2BKEY%2F99%3D%3D"
+        for answer in (requests.ConnectionError(leak), requests.Timeout(leak), requests.exceptions.SSLError(leak),
+                       requests.exceptions.InvalidURL(leak),
+                       {"CODE": 400, "MESSAGE": "Bad key SECRET+KEY/99== or SECRET%2BKEY%2F99%3D%3D"},
+                       {"CODE": 429, "MESSAGE": "Slow down SECRET+KEY/99=="}):
+            self.indiamart.last_call_at = False
+            log, _calls = self._pull(self.indiamart, answer)
+            for text in (log.message, log.summary, self.indiamart.last_error):
+                self.assertTrue(text)
+                self.assertNotIn("SECRET", text)
+
+    def test_connection_problem_retries_then_needs_attention(self):
+        import requests
+        before = self.indiamart.sync_from
+        for attempt in range(1, 5):
+            log, _calls = self._pull(self.indiamart, requests.ConnectionError("down"),
+                                     now=NOW + timedelta(minutes=20 * attempt))
+            expected = "retry" if attempt < 4 else "error"
+            self.assertEqual((self.indiamart.state, log.state), (expected, expected))
+        self.assertEqual(self.indiamart.error_reason, "no_connection")
+        self.assertEqual(self.indiamart.sync_from, before)
+        self._pull(self.indiamart, INDIAMART_NO_DATA, now=NOW + timedelta(minutes=120))
+        self.assertEqual((self.indiamart.state, self.indiamart.temporary_failures), ("ok", 0))
+        self.assertFalse(self.indiamart.error_reason or self.indiamart.last_error)
+
+    def test_refused_key_stays_visible_when_connection_drops(self):
+        import requests
+        self._pull(self.indiamart, INDIAMART_BAD_KEY)
+        self._pull(self.indiamart, requests.ConnectionError("down"), now=NOW + timedelta(minutes=20))
+        self.assertEqual((self.indiamart.state, self.indiamart.error_reason), ("error", "key_refused"))
+        self.assertIn("401", self.indiamart.last_error)
 
     def test_backfill_moves_seven_days_per_run(self):
         self.indiamart.sync_from = NOW - timedelta(days=20)

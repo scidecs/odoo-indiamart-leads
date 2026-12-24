@@ -12,6 +12,7 @@ They never touch the Odoo ORM, so they can be tested with a fake HTTP layer.
 """
 import re
 from datetime import timedelta
+from urllib.parse import quote, quote_plus, unquote, urlsplit
 
 import requests
 
@@ -21,15 +22,36 @@ MAX_WINDOW = timedelta(days=7)
 
 
 class MarketplaceError(Exception):
-    """The marketplace answered with an error we can show to the user."""
+    """The marketplace answered with an error we can show to the user.
+
+    ``reason`` is a fixed category (see ``ERROR_REASONS`` on the account), never free text.
+    """
+    reason = "request_refused"
 
 
 class AuthError(MarketplaceError):
     """The key or credentials were refused (wrong, expired or replaced)."""
+    reason = "key_refused"
+
+
+class MissingKeyError(AuthError):
+    """No usable key was entered."""
+    reason = "key_missing"
 
 
 class RateLimitError(MarketplaceError):
     """The marketplace asked us to slow down; retry at the next run."""
+    reason = "rate_limited"
+
+
+class TemporaryError(MarketplaceError):
+    """Likely to pass by itself: the next run retries the same window."""
+    reason = "server_error"
+
+
+class NetworkError(TemporaryError):
+    """The marketplace could not be reached."""
+    reason = "no_connection"
 
 
 _QTY_RE = re.compile(r"(?:^|[\n\r,;|])\s*(?:quantity|qty|required quantity|order quantity)\s*[:\-=]\s*([^\n\r,;|]+)",
@@ -73,19 +95,62 @@ def phone_key(number):
     return digits[-10:]
 
 
+def split_link(text):
+    """``(address, {parameter: value})`` of a pasted API link.
+
+    ``+`` is kept: IndiaMART keys contain it and its own examples do not encode it.
+    """
+    address, _sep, query = clean(text).partition("?")
+    params = {}
+    for part in query.split("#")[0].split("&"):
+        name, sep, value = part.partition("=")
+        if sep and name:
+            params[name.strip()] = unquote(value).strip()
+    return address.strip(), params
+
+
+def redact(text, secrets):
+    """Replace every secret in ``text``, plain or URL-encoded, with ``***``."""
+    text = str(text or "")
+    forms = set()
+    for secret in secrets:
+        secret = clean(secret)
+        if len(secret) >= 4:
+            forms.update((secret, quote(secret), quote(secret, safe=""), quote_plus(secret)))
+    for form in sorted(forms, key=len, reverse=True):
+        text = text.replace(form, "***")
+    return text
+
+
 def split_window(start, end, max_window=MAX_WINDOW):
     """First window of at most ``max_window`` from ``start`` towards ``end``."""
     return start, min(end, start + max_window)
 
 
 def http_get(url, params, timeout=HTTP_TIMEOUT):
-    """GET ``url`` and return ``(status_code, parsed_json_or_text)``."""
+    """GET ``url`` and return ``(status_code, parsed_json_or_text)``.
+
+    The text of a ``requests`` exception contains the full address with the API key, so it is
+    never shown, stored or chained.
+    """
+    host = urlsplit(url).hostname or "the marketplace"
+    problem = None
     try:
         response = requests.get(url, params=params, timeout=timeout,
                                 headers={"Accept": "application/json",
                                          "User-Agent": "Odoo-crm_india_marketplace_leads"})
+    except requests.Timeout:
+        problem = NetworkError("%s did not answer in time. The next run will retry." % host)
+    except requests.exceptions.SSLError:
+        problem = NetworkError("No secure connection to %s: check this server's date, certificates and proxy. "
+                               "The next run will retry." % host)
+    except requests.ConnectionError:
+        problem = NetworkError("Could not connect to %s: check this server's internet connection. "
+                               "The next run will retry." % host)
     except requests.RequestException as exc:
-        raise MarketplaceError("Could not reach %s: %s" % (url.split("?")[0], exc)) from exc
+        problem = MarketplaceError("The request to %s failed (%s). Check the API Link." % (host, type(exc).__name__))
+    if problem:
+        raise problem
     try:
         return response.status_code, response.json()
     except ValueError:
