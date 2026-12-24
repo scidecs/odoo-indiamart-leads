@@ -8,7 +8,7 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from ..services import CLIENTS, AuthError, MarketplaceError, RateLimitError, phone_key
+from ..services import CLIENTS, MarketplaceError, RateLimitError, TemporaryError, phone_key, redact, split_link
 
 _logger = logging.getLogger(__name__)
 
@@ -18,6 +18,15 @@ MARKETPLACE_LABELS = dict(MARKETPLACES)
 OVERLAP = timedelta(minutes=5)
 #: IndiaMART serves at most the last 365 days.
 MAX_HISTORY = timedelta(days=364)
+#: Temporary failures in a row before an account needs attention.
+MAX_TEMPORARY_FAILURES = 4
+ERROR_REASONS = [
+    ("key_missing", "No key entered"),
+    ("key_refused", "Key refused"),
+    ("request_refused", "Request refused"),
+    ("no_connection", "No connection"),
+    ("server_error", "Marketplace not available"),
+]
 
 
 class CrmMarketplaceAccount(models.Model):
@@ -51,8 +60,11 @@ class CrmMarketplaceAccount(models.Model):
                                      "re-import older enquiries (duplicates are skipped). Up to 7 days are "
                                      "pulled per run.")
     last_call_at = fields.Datetime(string="Last API Call", readonly=True, copy=False)
-    state = fields.Selection([("new", "Not pulled yet"), ("ok", "Working"), ("error", "Needs attention")],
+    state = fields.Selection([("new", "Not pulled yet"), ("ok", "Working"), ("retry", "Will retry"),
+                              ("error", "Needs attention")],
                              default="new", readonly=True, copy=False)
+    error_reason = fields.Selection(ERROR_REASONS, readonly=True, copy=False)
+    temporary_failures = fields.Integer(readonly=True, copy=False)
     last_error = fields.Text(readonly=True, copy=False)
 
     team_id = fields.Many2one("crm.team", string="Default Sales Team",
@@ -68,6 +80,13 @@ class CrmMarketplaceAccount(models.Model):
 
     lead_count = fields.Integer(compute="_compute_counts")
     log_count = fields.Integer(compute="_compute_counts")
+    update_notice = fields.Html(compute="_compute_update_notice", sanitize=False,
+                                groups="sales_team.group_sale_manager")
+
+    def _compute_update_notice(self):
+        notice = self.env["crm.marketplace.usage"]._notice_html()
+        for account in self:
+            account.update_notice = notice
 
     @api.constrains("interval_minutes")
     def _check_interval(self):
@@ -97,7 +116,8 @@ class CrmMarketplaceAccount(models.Model):
             "params": {
                 "title": _("%s pull", self.name),
                 "message": log.summary if log else _("Nothing to pull yet."),
-                "type": {"error": "danger", "rate_limited": "warning", "partial": "warning"}.get(
+                "type": {"error": "danger", "retry": "warning", "rate_limited": "warning",
+                         "partial": "warning"}.get(
                     log.state if log else "", "success"),
                 "sticky": bool(log and log.state in ("error", "partial")),
                 "next": {"type": "ir.actions.act_window_close"},
@@ -153,6 +173,30 @@ class CrmMarketplaceAccount(models.Model):
         }
         return CLIENTS[self.marketplace](credentials)
 
+    def _secrets(self):
+        """Every credential of this account, also those inside a pasted link."""
+        account = self.sudo()
+        secrets = [account.api_key, account.tradeindia_user_id, account.tradeindia_profile_id]
+        for text in (account.api_key, account.api_url):
+            params = split_link(text)[1]
+            secrets += [params.get(name) for name in ("glusr_crm_key", "key", "userid", "profile_id")]
+        return [secret for secret in secrets if secret]
+
+    def _pull_failed(self, exc, log_vals):
+        """Record a failed pull on the account and in the sync log, without any credential."""
+        account = self.sudo()
+        message = redact(exc, account._secrets())
+        temporary = isinstance(exc, TemporaryError)
+        failures = account.temporary_failures + 1 if temporary else 0
+        state = "retry" if temporary and failures < MAX_TEMPORARY_FAILURES else "error"
+        if temporary and account.state == "error" and account.error_reason not in ("no_connection", "server_error"):
+            # A refused key still needs attention when the connection drops as well: keep that message.
+            account.temporary_failures = failures
+        else:
+            account.write({"state": state, "last_error": message, "error_reason": exc.reason,
+                           "temporary_failures": failures})
+        return self.env["crm.marketplace.sync.log"].sudo().create(dict(log_vals, state=state, message=message))
+
     def _pull(self, trigger="cron"):
         """Pull one window of enquiries and turn them into leads. Returns the sync log."""
         self.ensure_one()
@@ -181,14 +225,10 @@ class CrmMarketplaceAccount(models.Model):
         account.last_call_at = now
         try:
             enquiries, window_end = client.fetch(start, now)
-        except AuthError as exc:
-            account.write({"state": "error", "last_error": str(exc)})
-            return Log.create(dict(log_vals, state="error", message=str(exc)))
         except RateLimitError as exc:
-            return Log.create(dict(log_vals, state="rate_limited", message=str(exc)))
+            return Log.create(dict(log_vals, state="rate_limited", message=redact(exc, account._secrets())))
         except MarketplaceError as exc:
-            account.write({"state": "error", "last_error": str(exc)})
-            return Log.create(dict(log_vals, state="error", message=str(exc)))
+            return account._pull_failed(exc, log_vals)
 
         log = Log.create(dict(log_vals, window_end=window_end, fetched=len(enquiries), state="running"))
         counts = {"created": 0, "merged": 0, "duplicate": 0, "failed": 0}
@@ -202,7 +242,8 @@ class CrmMarketplaceAccount(models.Model):
             "state": "partial" if counts["failed"] else ("success" if enquiries else "no_data"),
         })
         # Failed enquiries are kept (with their data) for a retry, so the window moves on.
-        account.write({"sync_from": window_end, "state": "ok", "last_error": False})
+        account.write({"sync_from": window_end, "state": "ok", "last_error": False,
+                       "error_reason": False, "temporary_failures": 0})
         return log
 
     def _process_enquiry(self, data, log=None):

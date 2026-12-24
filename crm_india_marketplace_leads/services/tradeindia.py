@@ -15,8 +15,8 @@ Check the result with a real TradeIndia account before relying on it.
 """
 from datetime import datetime
 
-from .base import (AuthError, BaseClient, IST_OFFSET, MarketplaceError, RateLimitError, clean,
-                   quantity_from_text, split_window, unescape_message)
+from .base import (AuthError, BaseClient, IST_OFFSET, MarketplaceError, MissingKeyError, RateLimitError,
+                   TemporaryError, clean, quantity_from_text, split_link, split_window, unescape_message)
 
 ENDPOINT = "https://www.tradeindia.com/utils/my_inquiry.html"
 PAGE_SIZE = 100
@@ -106,24 +106,31 @@ class TradeIndiaClient(BaseClient):
 
     def fetch(self, start, end):
         creds = self.credentials
-        user_id, profile_id, key = (clean(creds.get(k)) for k in ("user_id", "profile_id", "api_key"))
+        # The link shown on My Inquiry API carries the credentials and its own dates.
+        address, link = split_link(creds.get("api_url"))
+        user_id = clean(creds.get("user_id")) or link.get("userid", "")
+        profile_id = clean(creds.get("profile_id")) or link.get("profile_id", "")
+        key = clean(creds.get("api_key")) or link.get("key", "")
         if not (user_id and profile_id and key):
-            raise AuthError("Enter the TradeIndia User ID, Profile ID and Key first.")
+            raise MissingKeyError("Enter the TradeIndia User ID, Profile ID and Key first.")
         start, end = split_window(start, end)
-        params = {
+        params = dict(link)
+        params.update({
             "userid": user_id, "profile_id": profile_id, "key": key,
             "from_date": (start + IST_OFFSET).strftime("%Y-%m-%d"),
             "to_date": (end + IST_OFFSET).strftime("%Y-%m-%d"),
             "limit": PAGE_SIZE,
-        }
+        })
         enquiries = []
         for page in range(1, MAX_PAGES + 1):
             params["page_no"] = page
-            status, data = self._get(creds.get("api_url") or ENDPOINT, dict(params))
+            status, data = self._get(address or ENDPOINT, dict(params))
             if status in (401, 403):
                 raise AuthError("TradeIndia refused the credentials (HTTP %s)." % status)
             if status == 429:
                 raise RateLimitError("TradeIndia rate limit (HTTP 429). The next run will retry.")
+            if status >= 500:
+                raise TemporaryError("TradeIndia is not available (HTTP %s). The next run will retry." % status)
             if status >= 400:
                 raise MarketplaceError("TradeIndia returned HTTP %s." % status)
             if isinstance(data, dict) and not _rows(data):
