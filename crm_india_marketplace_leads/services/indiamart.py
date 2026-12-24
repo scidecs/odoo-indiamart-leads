@@ -12,8 +12,8 @@ Reference: https://help.indiamart.com/knowledge-base/lms-crm-integration-v2/
 """
 from datetime import datetime
 
-from .base import (AuthError, BaseClient, IST_OFFSET, MarketplaceError, RateLimitError, clean,
-                   quantity_from_text, split_window, unescape_message)
+from .base import (AuthError, BaseClient, IST_OFFSET, MarketplaceError, MissingKeyError, RateLimitError,
+                   TemporaryError, clean, quantity_from_text, split_link, split_window, unescape_message)
 
 ENDPOINT = "https://mapi.indiamart.com/wservce/crm/crmListing/v2/"
 
@@ -91,26 +91,39 @@ def normalise(row):
 class IndiaMartClient(BaseClient):
     marketplace = "indiamart"
 
-    def fetch(self, start, end):
+    def _key_and_address(self):
+        """The key and the bare address, also when IndiaMART's full link was pasted in either field."""
+        address, link = split_link(self.credentials.get("api_url"))
         key = clean(self.credentials.get("api_key"))
+        if "glusr_crm_key=" in key or "://" in key:
+            text = key if "?" in key else "?" + key
+            key = split_link(text)[1].get("glusr_crm_key", "")
+        return key or link.get("glusr_crm_key", ""), address or ENDPOINT
+
+    def fetch(self, start, end):
+        key, address = self._key_and_address()
         if not key:
-            raise AuthError("Enter the IndiaMART CRM (Pull API) key first.")
+            raise MissingKeyError("Enter the IndiaMART CRM (Pull API) key first.")
         start, end = split_window(start, end)
         params = {"glusr_crm_key": key, "start_time": format_ist(start), "end_time": format_ist(end)}
-        status, data = self._get(self.credentials.get("api_url") or ENDPOINT, params)
+        status, data = self._get(address, params)
         if not isinstance(data, dict):
             if status == 429:
                 raise RateLimitError("IndiaMART: too many requests (HTTP 429). The next run will retry.")
-            raise MarketplaceError("IndiaMART returned HTTP %s and no JSON." % status)
+            if status >= 500:
+                raise TemporaryError("IndiaMART is not available (HTTP %s). The next run will retry." % status)
+            raise MarketplaceError("IndiaMART returned HTTP %s and no JSON. Check the API Link." % status)
         code = str(data.get("CODE") or status)
         message = clean(data.get("MESSAGE")) or clean(data.get("STATUS"))
         if code == "204":
             return [], end
         if code == "401":
-            raise AuthError("IndiaMART refused the key (401): %s. Generate a new key in Lead Manager "
-                            "> Import/Export Leads > Pull API and paste it here." % message)
+            raise AuthError("IndiaMART refused the key (401): %s Generate a new key in Lead Manager "
+                            "> Import/Export Leads > Pull API and paste it here." % (message.rstrip(".") + "."))
         if code == "429":
             raise RateLimitError("IndiaMART rate limit (429): %s" % message)
+        if code.startswith("5"):
+            raise TemporaryError("IndiaMART error %s: %s. The next run will retry." % (code, message.rstrip(".")))
         if code != "200":
             raise MarketplaceError("IndiaMART error %s: %s" % (code, message))
         rows = data.get("RESPONSE") or []

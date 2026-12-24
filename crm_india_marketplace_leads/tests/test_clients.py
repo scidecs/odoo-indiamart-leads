@@ -3,7 +3,7 @@ from datetime import datetime
 
 from odoo.tests import BaseCase, tagged
 
-from ..services import AuthError, MarketplaceError, RateLimitError, phone_key
+from ..services import AuthError, MarketplaceError, RateLimitError, TemporaryError, phone_key
 from ..services.base import quantity_from_text
 from ..services.indiamart import ENDPOINT, IndiaMartClient, format_ist, parse_ist
 from ..services.tradeindia import PAGE_SIZE, TradeIndiaClient
@@ -82,6 +82,21 @@ class TestIndiaMartClient(BaseCase):
             self._client().fetch(*window)
         with self.assertRaises(AuthError):
             self._client(key="").fetch(*window)
+        for answer in ({"CODE": 500, "MESSAGE": "Some Error Occured"}, FakeResponse("<html/>", status=503)):
+            with fake_http(answer), self.assertRaises(TemporaryError):
+                self._client().fetch(*window)
+
+    def test_full_link_can_be_pasted(self):
+        key = "gIhf+sb7/kev=="
+        link = ENDPOINT + "?glusr_crm_key=" + key + "&start_time=01-Jan-2022&end_time=06-Jan-2022"
+        encoded = link.replace(key, "gIhf%2Bsb7%2Fkev%3D%3D")
+        for credentials in ({"api_key": link}, {"api_key": encoded}, {"api_key": "glusr_crm_key=" + key},
+                            {"api_url": link}, {"api_key": key, "api_url": link}, {"api_key": key}):
+            with fake_http(INDIAMART_NO_DATA) as calls:
+                IndiaMartClient(credentials).fetch(datetime(2026, 12, 19), datetime(2026, 12, 19, 1))
+            self.assertEqual(calls[0]["url"], ENDPOINT, credentials)
+            self.assertEqual(calls[0]["params"], {"glusr_crm_key": key, "start_time": "19-Dec-202605:30:00",
+                                                  "end_time": "19-Dec-202606:30:00"}, credentials)
 
 
 @tagged("post_install", "-at_install")
@@ -127,3 +142,12 @@ class TestTradeIndiaClient(BaseCase):
             self.assertEqual(self._client().fetch(*window)[0], [])
         with self.assertRaises(AuthError):
             TradeIndiaClient({"user_id": "U1"}).fetch(*window)
+
+    def test_full_link_can_be_pasted(self):
+        link = "https://www.tradeindia.com/utils/my_inquiry.html?userid=U9&profile_id=P9&key=K9&from_date=2020-01-01"
+        with fake_http([]) as calls:
+            TradeIndiaClient({"api_url": link}).fetch(datetime(2026, 12, 19), datetime(2026, 12, 19, 1))
+        params = calls[0]["params"]
+        self.assertNotIn("?", calls[0]["url"])
+        self.assertEqual((params["userid"], params["profile_id"], params["key"]), ("U9", "P9", "K9"))
+        self.assertEqual(params["from_date"], "2026-12-19")
