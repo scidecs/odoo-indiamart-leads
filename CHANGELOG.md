@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1 (24 December 2026)
+
+- **Security:** when the marketplace could not be reached, the error message contained the API key
+  and was saved on the account and in the sync log, where salespeople could read it. Credentials are
+  now never part of an error message, and the upgrade removes them from existing entries. If you had
+  connection errors before this version, generate a new key in Lead Manager.
+- **Pasted links:** the full API link works in the API Key and API Link fields. Before, the key and
+  dates were sent twice or the whole link was sent as the key, and the pull failed.
+- **Will retry:** a dropped connection or a marketplace outage no longer shows as "Needs attention"
+  at once, only after 4 failures in a row.
+- **Update to-do:** when a newer version is out, each administrator gets one to-do per version with the
+  download link and steps. It is removed after the upgrade. The alert also shows on the account form.
+- **Usage reporting:** now includes the number of accounts per type of pull error (for example "key
+  refused" or "no connection"), never the message or the key.
+
 ## 1.1.0 (21 December 2026)
 
 - **Updates & Alerts** (CRM > Configuration > India Marketplaces > Updates & Alerts): shows when a newer version or a critical bug fix is

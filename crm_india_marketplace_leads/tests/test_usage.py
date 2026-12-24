@@ -46,6 +46,52 @@ class TestScidecsUsage(TransactionCase):
         self.assertIn("Bug", notice)
         self.assertIn("alert-danger", notice)
 
+    def _answer(self, latest, advisories=()):
+        self.usage._store_answer({"ok": True, "latest": latest, "latest_note": "Fixes", "advisories": list(advisories),
+                                  "download_url": "https://apps.odoo.com/apps/modules/{serie}/" + MODULE})
+        self.usage._sync_update_todos()
+        ids = json.loads(self.usage._param("update_todo_ids") or "[]")
+        return self.env["mail.activity"].browse(ids).exists()
+
+    def test_update_todo_once_per_version_and_cleared(self):
+        admin = self.env.ref("base.user_admin")
+        installed = ".".join(self.usage._module_version().split(".")[2:])
+        self.assertFalse(self._answer(installed), "Up to date: nobody is disturbed")
+        todos = self._answer("9.9.8")
+        self.assertIn(admin, todos.user_id)
+        self.assertTrue(all(user.has_group("base.group_system") for user in todos.user_id))
+        self.assertEqual(len(todos), len(todos.user_id))
+        mine = todos.filtered(lambda a: a.user_id == admin)
+        self.assertIn("9.9.8", mine.summary)
+        self.assertIn("apps.odoo.com", mine.note)
+        self.assertEqual(self._answer("9.9.8"), todos, "Same version: no second to-do")
+        mine.unlink()
+        self.assertNotIn(admin, self._answer("9.9.8").user_id, "Dismissed: not asked again for this version")
+        newer = self._answer("9.9.9", [{"id": "X", "severity": "critical", "title": "<b>Bug</b>", "fixed_in": "9.9.9"}])
+        self.assertIn(admin, newer.user_id)
+        self.assertFalse((todos - mine).exists())
+        self.assertNotIn("<b>Bug</b>", newer[0].note)
+        self.assertFalse(self._answer(installed), "Upgraded: the to-dos are removed")
+        self.assertFalse(newer.exists())
+
+    def test_update_todo_respects_off_switch(self):
+        self.usage._set("usage_reporting", "off")
+        self.assertFalse(self._answer("9.9.9"))
+
+    def test_account_form_shows_notice(self):
+        account = self.env["crm.marketplace.account"].create({"name": "Notice", "marketplace": "indiamart"})
+        self._answer("9.9.9")
+        account.invalidate_recordset()
+        self.assertIn("9.9.9", account.update_notice)
+
+    def test_error_types_are_counted_without_message(self):
+        self.env["crm.marketplace.account"].create({
+            "name": "Broken", "marketplace": "indiamart", "state": "error", "error_reason": "key_refused",
+            "last_error": "PRIVATE TEXT"})
+        payload = self.usage._payload("heartbeat")
+        self.assertGreaterEqual(payload["stats"]["account_errors"]["key_refused"], 1)
+        self.assertNotIn("PRIVATE TEXT", json.dumps(payload))
+
     def test_off_switch(self):
         self.usage._set("usage_reporting", "off")
         with patch.object(type(self.usage), "_post") as post:

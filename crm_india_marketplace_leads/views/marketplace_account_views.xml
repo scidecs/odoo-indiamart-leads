@@ -14,7 +14,8 @@
                 <field name="sync_from" optional="show"/>
                 <field name="last_call_at" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'ok'"
-                       decoration-danger="state == 'error'" decoration-muted="state == 'new'"/>
+                       decoration-danger="state == 'error'" decoration-warning="state == 'retry'"
+                       decoration-muted="state == 'new'"/>
                 <field name="active" column_invisible="True"/>
             </list>
         </field>
@@ -28,7 +29,7 @@
                 <header>
                     <button name="action_pull_now" type="object" string="Pull Now" class="btn-primary"
                             invisible="not id"/>
-                    <field name="state" widget="statusbar"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,ok"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -44,7 +45,13 @@
                         <label for="name"/>
                         <h1><field name="name" placeholder="e.g. IndiaMART – main login"/></h1>
                     </div>
+                    <div groups="sales_team.group_sale_manager" invisible="not update_notice" class="mb-3">
+                        <field name="update_notice" nolabel="1"/>
+                    </div>
                     <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="last_error" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'retry'">
                         <field name="last_error" nolabel="1"/>
                     </div>
                     <group>
@@ -76,7 +83,7 @@
                         <p>IndiaMART: you need a paid seller account. In Lead Manager open the menu, choose
                             Import/Export Leads, then Pull API, and generate the key. IndiaMART allows one call every
                             5 minutes and up to 7 days per call. A key unused for 7 days expires, and generating a new
-                            key replaces the old one.</p>
+                            key replaces the old one. You can paste the key or the full API link.</p>
                     </div>
                     <div class="text-muted" invisible="marketplace != 'tradeindia'">
                         <p>TradeIndia: in your seller account open My Profile, then Inquiries &amp; Contacts, then
@@ -102,7 +109,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <filter name="needs_attention" string="Needs Attention" domain="[('state', '=', 'error')]"/>
+                <filter name="needs_attention" string="Needs Attention" domain="[('state', 'in', ('error', 'retry'))]"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group>
                     <filter name="group_marketplace" string="Marketplace" context="{'group_by': 'marketplace'}"/>
