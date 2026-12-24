@@ -59,8 +59,8 @@ _QTY_RE = re.compile(r"(?:^|[\n\r,;|])\s*(?:quantity|qty|required quantity|order
 
 
 def clean(value):
-    """Strip a scalar value; turn empty/placeholder values into ``""``."""
-    if value is None:
+    """Strip a scalar value; turn empty/placeholder values into ``""`` (``False`` is Odoo's empty field)."""
+    if value is None or value is False:
         return ""
     text = str(value).strip()
     return "" if text.lower() in ("null", "none", "-", "na", "n/a") else text
