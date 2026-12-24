@@ -162,7 +162,8 @@ class TestMarketplaceSync(TransactionCase):
         self.assertEqual((calls[0]["url"], calls[0]["params"]["glusr_crm_key"]), (INDIAMART_URL, "KEY123"))
         _log, calls = self._pull(self.tradeindia, [])
         self.assertEqual((calls[0]["url"], calls[0]["params"]["key"]), (TRADEINDIA_URL, "K1"))
-        keyless = self.Account.create({"name": "No key", "marketplace": "indiamart"})
+        keyless = self.Account.create({"name": "No key", "marketplace": "indiamart",
+                                       "sync_from": NOW - timedelta(hours=1)})
         log, calls = self._pull(keyless)
         self.assertEqual((calls, log.state, keyless.error_reason), ([], "error", "key_missing"))
 
