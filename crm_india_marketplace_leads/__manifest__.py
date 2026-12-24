@@ -14,7 +14,7 @@ keyword, state or city, round-robin) and every pull is written to a sync log.
 
 API keys are entered per company. Works on Odoo 18, 19 and 20, Community and Enterprise.
 """,
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Sales/CRM",
     "author": "Scidecs",
     "maintainer": "Scidecs",
