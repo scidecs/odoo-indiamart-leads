@@ -34,7 +34,7 @@
                 </group>
                 <p class="text-muted small">
                     When on, the app reports once a day to Scidecs: an install ID, the Odoo address, the Odoo company
-                    names and country, Odoo and app versions, user counts, the number of marketplace accounts per marketplace and state, assignment rules and enquiries by outcome, and the contact above if
+                    names and country, Odoo and app versions, user counts, the number of marketplace accounts per marketplace, state and type of pull error, assignment rules and enquiries by outcome, and the contact above if
                     entered. Never enquiry or buyer details, lead data, API keys or passwords.
                 </p>
                 <div class="alert alert-info mb-0" role="status">
