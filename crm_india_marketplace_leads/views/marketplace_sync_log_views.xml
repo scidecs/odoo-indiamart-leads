@@ -5,7 +5,7 @@
         <field name="model">crm.marketplace.sync.log</field>
         <field name="arch" type="xml">
             <list string="Sync Logs" create="false" edit="false"
-                  decoration-danger="state == 'error'" decoration-warning="state in ('partial', 'rate_limited')"
+                  decoration-danger="state == 'error'" decoration-warning="state in ('partial', 'retry', 'rate_limited')"
                   decoration-muted="state == 'no_data'">
                 <field name="create_date" string="Date"/>
                 <field name="account_id"/>
@@ -19,7 +19,7 @@
                 <field name="duplicates" sum="Duplicates" optional="show"/>
                 <field name="failed" sum="Failed"/>
                 <field name="state" widget="badge" decoration-success="state == 'success'"
-                       decoration-danger="state == 'error'" decoration-warning="state in ('partial', 'rate_limited')"/>
+                       decoration-danger="state == 'error'" decoration-warning="state in ('partial', 'retry', 'rate_limited')"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -72,7 +72,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="account_id"/>
-                <filter name="problems" string="Problems" domain="[('state', 'in', ('error', 'partial', 'rate_limited'))]"/>
+                <filter name="problems" string="Problems" domain="[('state', 'in', ('error', 'partial', 'retry', 'rate_limited'))]"/>
                 <filter name="with_leads" string="With New Leads" domain="[('created', '>', 0)]"/>
                 <group>
                     <filter name="group_account" string="Account" context="{'group_by': 'account_id'}"/>

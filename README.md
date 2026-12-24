@@ -19,7 +19,7 @@ Free Odoo app by [Scidecs](https://www.scidecs.com) that pulls B2B buyer enquiri
 | Assignment | Rules checked by sequence; first match wins. Conditions: marketplace, accounts, product keywords (product/subject/message), states, cities. Round-robin across the rule's salespeople, plus a sales team. No match → the account's default salesperson/team; none → unassigned. |
 | Sync log | One line per pull: window, fetched, new, merged, already imported, failed, error message. Pruned after 90 days. |
 | Enquiry register | Every enquiry and what it became. A failed one keeps its raw data; **Retry** (or the next pull) processes it again. |
-| Errors | Bad/expired key (IndiaMART 401) → account "Needs attention", window kept. Rate limit (429) → logged, retried next run. One failing account never stops the others. |
+| Errors | Bad/expired key (IndiaMART 401) → account "Needs attention", window kept. No connection or marketplace down → "Will retry"; "Needs attention" after 4 failures in a row. Rate limit (429) → logged, retried next run. Keys never appear in error messages or logs. One failing account never stops the others. |
 
 Menus: **CRM › Configuration › India Marketplaces** (Accounts, Assignment Rules, Enquiries, Sync Logs).
 Leads search: filter *From IndiaMART / TradeIndia* and group by *Marketplace*.
@@ -82,11 +82,12 @@ which still has to be created on scidecs.com.
 ## Usage reporting and update alerts
 
 From 1.1.0 the app reports once a day to Scidecs, and after install, upgrade or a change of the
-alert contact, so it can show update and critical-fix alerts in *CRM > Configuration > India Marketplaces > Updates & Alerts*.
+alert contact, so it can show update and critical-fix alerts in *CRM > Configuration > India Marketplaces > Updates & Alerts*. From 1.1.1 the alert is also on the
+marketplace account form, and each administrator gets one to-do per new version, removed after the upgrade.
 
 Sent: an install ID (a hash of the database UUID), the Odoo address (`web.base.url`), the Odoo
 company names and the main company's country, Odoo and app versions and edition, the number of
-companies and internal users, the number of marketplace accounts per marketplace and state, assignment rules and enquiries by outcome, and the alert contact name, email and phone
+companies and internal users, the number of marketplace accounts per marketplace, state and type of pull error, assignment rules and enquiries by outcome, and the alert contact name, email and phone
 only if someone entered them.
 
 Never sent: enquiry or buyer details, lead data, API keys or passwords.

@@ -18,6 +18,7 @@ class CrmMarketplaceSyncLog(models.Model):
         ("no_data", "No new enquiries"),
         ("partial", "Some failed"),
         ("rate_limited", "Rate limited"),
+        ("retry", "Will retry"),
         ("error", "Error"),
     ], required=True, default="running")
     window_start = fields.Datetime(string="From")
@@ -34,7 +35,7 @@ class CrmMarketplaceSyncLog(models.Model):
     @api.depends("state", "fetched", "created", "merged", "duplicates", "failed", "message")
     def _compute_summary(self):
         for log in self:
-            if log.state in ("error", "rate_limited"):
+            if log.state in ("error", "retry", "rate_limited"):
                 log.summary = log.message
             else:
                 log.summary = _("%(fetched)s enquiries: %(created)s new leads, %(merged)s added to existing "
