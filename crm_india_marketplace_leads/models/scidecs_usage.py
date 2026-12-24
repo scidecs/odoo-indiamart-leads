@@ -335,11 +335,11 @@ class ScidecsUsage(models.AbstractModel):
             admins = self.env["res.users"].sudo().search([("share", "=", False)]).filtered(
                 lambda user: user.has_group("base.group_system"))
             partner = self.env["res.company"].sudo().search([], order="id", limit=1).partner_id
-            today = fields.Date.context_today(self)
             for user in admins[:20]:
                 created += partner.with_context(mail_activity_quick_update=True).activity_schedule(
                     "mail.mail_activity_data_todo",
-                    date_deadline=today if status["critical"] else today + timedelta(days=2),
+                    # Due today: Odoo shows no number on the activity icon for later dates.
+                    date_deadline=fields.Date.context_today(self),
                     summary=self.env._("Update IndiaMART Leads to %s", status["target"]),
                     note=self._todo_note(status),
                     user_id=user.id,
@@ -393,7 +393,7 @@ class ScidecsUsage(models.AbstractModel):
         parts.append(Markup("<div>%s %s</div>") % (version_line, self._param("update_note") or ""))
         if url:
             parts.append(Markup("<div><a href='%s' target='_blank' rel='noopener'>%s</a> %s</div>") % (
-                url, self.env._("Download the update"), self.env._("then upgrade the module in Apps and restart Odoo.")))
+                url, self.env._("Download the update"), self.env._("then replace the app folder, restart Odoo and upgrade the module in Apps.")))
         css = "alert-danger" if critical else "alert-warning"
         return Markup("<div class='alert %s mb-0' role='alert'>%s</div>") % (css, Markup("").join(parts))
 

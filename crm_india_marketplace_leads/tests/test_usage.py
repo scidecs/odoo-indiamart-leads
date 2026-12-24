@@ -2,6 +2,7 @@
 import json
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -64,6 +65,7 @@ class TestScidecsUsage(TransactionCase):
         mine = todos.filtered(lambda a: a.user_id == admin)
         self.assertIn("9.9.8", mine.summary)
         self.assertIn("apps.odoo.com", mine.note)
+        self.assertEqual(mine.date_deadline, fields.Date.context_today(mine), "Counted on the activity icon")
         self.assertEqual(self._answer("9.9.8"), todos, "Same version: no second to-do")
         mine.unlink()
         self.assertNotIn(admin, self._answer("9.9.8").user_id, "Dismissed: not asked again for this version")
