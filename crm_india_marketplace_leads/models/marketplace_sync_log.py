@@ -20,7 +20,7 @@ class CrmMarketplaceSyncLog(models.Model):
         ("rate_limited", "Rate limited"),
         ("retry", "Will retry"),
         ("error", "Error"),
-    ], required=True, default="running")
+    ], string="Status", required=True, default="running")
     window_start = fields.Datetime(string="From")
     window_end = fields.Datetime(string="To")
     fetched = fields.Integer()
