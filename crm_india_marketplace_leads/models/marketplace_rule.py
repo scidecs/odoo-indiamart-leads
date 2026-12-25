@@ -28,7 +28,7 @@ class CrmMarketplaceRule(models.Model):
     user_ids = fields.Many2many("res.users", string="Salespeople", domain="[('share', '=', False)]",
                                 help="Leads are shared among these salespeople in turn (round-robin).")
     team_id = fields.Many2one("crm.team", string="Sales Team")
-    last_user_id = fields.Many2one("res.users", readonly=True, copy=False,
+    last_user_id = fields.Many2one("res.users", string="Last Assigned To", readonly=True, copy=False,
                                    help="Salesperson who received the previous lead from this rule.")
 
     def _matches(self, account, data):

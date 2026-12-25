@@ -91,7 +91,7 @@
                             the standard one. TradeIndia support is in beta: check the first pull against your
                             TradeIndia inbox.</p>
                     </div>
-                    <div class="alert alert-info mt-3 mb-0" role="note">
+                    <div class="alert alert-info mt-3 mb-0" role="status">
                         <strong>Need help? Free consultation.</strong>
                         Scidecs, the team that builds this app, can set up keys, rules and history import for you:
                         <a href="https://www.scidecs.com/contact?source=odoo-app-indiamart" target="_blank" rel="noopener">book a call</a>,

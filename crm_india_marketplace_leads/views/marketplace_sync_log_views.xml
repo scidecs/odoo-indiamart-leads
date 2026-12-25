@@ -9,14 +9,14 @@
                   decoration-muted="state == 'no_data'">
                 <field name="create_date" string="Date"/>
                 <field name="account_id"/>
-                <field name="marketplace"/>
+                <field name="marketplace" optional="hide"/>
                 <field name="trigger" optional="hide"/>
-                <field name="window_start" optional="show"/>
-                <field name="window_end" optional="show"/>
+                <field name="window_start" optional="hide"/>
+                <field name="window_end" optional="hide"/>
                 <field name="fetched" sum="Fetched"/>
-                <field name="created" sum="New"/>
-                <field name="merged" sum="Merged" optional="show"/>
-                <field name="duplicates" sum="Duplicates" optional="show"/>
+                <field name="created" string="New" sum="New"/>
+                <field name="merged" string="Merged" sum="Merged" optional="show"/>
+                <field name="duplicates" string="Duplicates" sum="Duplicates" optional="show"/>
                 <field name="failed" sum="Failed"/>
                 <field name="state" widget="badge" decoration-success="state == 'success'"
                        decoration-danger="state == 'error'" decoration-warning="state in ('partial', 'retry', 'rate_limited')"/>

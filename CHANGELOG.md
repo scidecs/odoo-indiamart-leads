@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.2 (December 2026)
+
+- **Store page:** a new page with screenshots of every screen, what the app does and does not do, and
+  what has not been tried yet (no real IndiaMART or TradeIndia account has been used).
+- **Clearer screens:** status columns are labelled Status or Result instead of State, the rule shows
+  "Last Assigned To", and the sync log columns read New, Merged and Duplicates. The marketplace,
+  buyer phone and period columns can be shown from the column menu, so the lists fit on a laptop
+  screen.
+- **Update contact:** after installing, an administrator is asked once for an email or phone number
+  for update alerts and set-up help. Skip sends no contact details and the question is not asked
+  again.
+
 ## 1.1.1 (24 December 2026)
 
 - **Security:** when the marketplace could not be reached, the error message contained the API key
