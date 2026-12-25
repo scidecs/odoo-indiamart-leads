@@ -7,11 +7,11 @@
             <list string="Marketplace Enquiries" create="false" edit="false"
                   decoration-danger="state == 'failed'">
                 <field name="enquiry_time"/>
-                <field name="marketplace"/>
+                <field name="marketplace" optional="hide"/>
                 <field name="enquiry_id"/>
                 <field name="enquiry_type" optional="show"/>
                 <field name="buyer_name"/>
-                <field name="buyer_phone" optional="show"/>
+                <field name="buyer_phone" optional="hide"/>
                 <field name="product"/>
                 <field name="quantity" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'created'"

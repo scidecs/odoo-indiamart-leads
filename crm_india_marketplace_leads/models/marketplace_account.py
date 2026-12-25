@@ -62,7 +62,7 @@ class CrmMarketplaceAccount(models.Model):
     last_call_at = fields.Datetime(string="Last API Call", readonly=True, copy=False)
     state = fields.Selection([("new", "Not pulled yet"), ("ok", "Working"), ("retry", "Will retry"),
                               ("error", "Needs attention")],
-                             default="new", readonly=True, copy=False)
+                             string="Status", default="new", readonly=True, copy=False)
     error_reason = fields.Selection(ERROR_REASONS, readonly=True, copy=False)
     temporary_failures = fields.Integer(readonly=True, copy=False)
     last_error = fields.Text(readonly=True, copy=False)
