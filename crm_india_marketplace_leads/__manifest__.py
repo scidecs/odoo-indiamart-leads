@@ -14,7 +14,7 @@ keyword, state or city, round-robin) and every pull is written to a sync log.
 
 API keys are entered per company. Works on Odoo 18, 19 and 20, Community and Enterprise.
 """,
-    "version": "20.0.1.1.1",
+    "version": "20.0.1.1.2",
     "category": "Sales/CRM",
     "author": "Scidecs",
     "maintainer": "Scidecs",
@@ -35,7 +35,7 @@ API keys are entered per company. Works on Odoo 18, 19 and 20, Community and Ent
         "views/menus.xml",
         "data/scidecs_usage_data.xml",
     ],
-    "images": ["static/description/banner.png"],
+    "images": ["static/description/cover.png"],
     "application": False,
     "installable": True,
     "auto_install": False,
