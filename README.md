@@ -46,19 +46,18 @@ crm_india_marketplace_leads/
   services/      HTTP clients, no ORM: base.py (helpers, errors), indiamart.py, tradeindia.py
   models/        account (pull, dedupe, lead values), rule (assignment), enquiry, sync log, crm.lead fields, compat.py
   views/ data/ security/
-  tests/         33 tests; every HTTP call is faked (tests/common.py)
+  tests/         51 tests; every HTTP call is faked (tests/common.py)
   static/description/index.html   store page
 ```
 
 ## Versions and branches
 
-The code is identical on 18, 19 and 20. Only the access-rights entry in `__manifest__.py` differs, because Odoo 20 replaced
-`ir.model.access` and `ir.rule` with `ir.access`:
+The code is the same on 18, 19 and 20, one branch each (`18.0`, `19.0`, `20.0`); `main` holds the
+Odoo 19 form. Only the access-rights files differ, because Odoo 20 replaced `ir.model.access` and
+`ir.rule` with `ir.access`:
 
-- `master` (= 18.0 and 19.0): `security/ir.model.access.csv` + `security/ir_rule_data.xml`
+- `18.0`, `19.0`, `main`: `security/ir.model.access.csv` + `security/ir_rule_data.xml`
 - `20.0`: `security/ir.access.csv`
-
-For the Odoo Apps Store, push branches `18.0`, `19.0` and `20.0`.
 
 ## Running the tests
 
@@ -67,23 +66,25 @@ odoo-bin -c <conf> -d imart19_t -i crm_india_marketplace_leads --test-enable \
   --test-tags /crm_india_marketplace_leads --stop-after-init --no-http
 ```
 
-Last run (2026-12-20): 33 tests, 0 failed, on Odoo 18, 19 and 20 Community (and 19 Enterprise).
+Every push runs the tests on Odoo 18, 19 and 20 Community (GitHub Actions, "Odoo post-install tests").
 
 ## Store page and lead links
 
 The Odoo Apps Store turns external links in `index.html` into plain text; only `mailto:`, YouTube and
-apps.odoo.com links stay clickable. So the store page uses a `mailto:` button (subject
-"India Marketplace Leads - free consultation"), the WhatsApp number as large text with a QR code
-(`static/description/assets/whatsapp_qr.png`) and www.scidecs.com/contact as text. The clickable lead
-links live inside Odoo: CRM › Settings › *India Marketplace Leads* and the marketplace account form
-(`source=odoo-app-indiamart`). The manifest `website` is https://www.scidecs.com/odoo-indiamart-leads,
-which still has to be created on scidecs.com.
+apps.odoo.com links stay clickable. So the store page uses a `mailto:` button, the WhatsApp number as
+text with a QR code (`static/description/assets/whatsapp_qr.png`) and www.scidecs.com/contact as text.
+The clickable links live inside Odoo: CRM › Settings › *India Marketplace Leads*, the marketplace
+account form and Updates & Alerts. The manifest `website` is the Scidecs contact page.
 
 ## Usage reporting and update alerts
 
 From 1.1.0 the app reports once a day to Scidecs, and after install, upgrade or a change of the
 alert contact, so it can show update and critical-fix alerts in *CRM > Configuration > India Marketplaces > Updates & Alerts*. From 1.1.1 the alert is also on the
 marketplace account form, and each administrator gets one to-do per new version, removed after the upgrade.
+
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for
+update alerts and set-up help. *Skip* sends no contact details and you are not asked again. The daily
+usage report is separate: see it, or turn it off, in Updates & Alerts.
 
 Sent: an install ID (a hash of the database UUID), the Odoo address (`web.base.url`), the Odoo
 company names and the main company's country, Odoo and app versions and edition, the number of
