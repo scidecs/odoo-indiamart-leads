@@ -26,7 +26,7 @@ class CrmMarketplaceEnquiry(models.Model):
     product = fields.Char()
     quantity = fields.Char()
     state = fields.Selection([("created", "New lead"), ("merged", "Added to existing lead"),
-                              ("failed", "Failed")], required=True, default="created")
+                              ("failed", "Failed")], string="Result", required=True, default="created")
     lead_id = fields.Many2one("crm.lead", ondelete="set null", index=True)
     log_id = fields.Many2one("crm.marketplace.sync.log", string="Sync Log", ondelete="set null")
     error = fields.Text()
